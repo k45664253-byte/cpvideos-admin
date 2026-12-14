@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>CP Videos Admin</title>
+<style>
+  :root {
+    --bg: #0D0D0D;
+    --surface: #1A1A1A;
+    --surface-2: #232323;
+    --border: #2E2E2E;
+    --text: #FFFFFF;
+    --muted: #A3A3A3;
+    --accent: #8B5CF6;
+    --accent-hover: #7C4DEB;
+    --accent-soft: rgba(139, 92, 246, 0.15);
+    --danger: #F09595;
+    --danger-soft: rgba(226, 75, 74, 0.15);
+    --success: #5DCAA5;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 15px;
+  }
+  .wrap { max-width: 760px; margin: 0 auto; padding: 20px 16px 60px; }
+
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo {
+    width: 34px; height: 34px; border-radius: 10px; background: var(--accent);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .logo span {
+    width: 0; height: 0;
+    border-top: 7px solid transparent; border-bottom: 7px solid transparent;
+    border-left: 12px solid #FFFFFF; margin-left: 3px;
+  }
+  h1 { font-size: 19px; margin: 0; }
+  h2 { font-size: 16px; margin: 0 0 14px; }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  label { display: block; font-size: 13px; color: var(--muted); margin: 14px 0 6px; }
+  label:first-of-type { margin-top: 0; }
+  .hint { font-weight: normal; color: var(--muted); }
+
+  input[type="text"] {
+    width: 100%; padding: 12px 14px; font-size: 16px; color: var(--text);
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; outline: none;
+  }
+  input[type="text"]:focus { border-color: var(--accent); }
+
+  .file {
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 14px; background: var(--bg);
+    border: 1px dashed var(--border); border-radius: 10px; cursor: pointer;
+  }
+  .file:hover { border-color: var(--accent); }
+  .file input { display: none; }
+  .file .pick {
+    flex-shrink: 0; padding: 7px 12px; font-size: 13px; border-radius: 8px;
+    background: var(--surface-2); color: var(--text);
+  }
+  .file .name { color: var(--muted); font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  .toggle { display: flex; gap: 8px; }
+  .toggle button {
+    flex: 1; padding: 11px; font-size: 14px; border-radius: 10px; cursor: pointer;
+    background: var(--bg); color: var(--muted); border: 1px solid var(--border);
+  }
+  .toggle button.active { background: var(--accent-soft); color: var(--text); border-color: var(--accent); }
+
+  .primary {
+    width: 100%; margin-top: 18px; padding: 13px; font-size: 15px; font-weight: 600;
+    color: #FFFFFF; background: var(--accent); border: none; border-radius: 10px; cursor: pointer;
+  }
+  .primary:hover { background: var(--accent-hover); }
+  .primary:disabled { opacity: 0.6; cursor: default; }
+
+  .ghost {
+    padding: 8px 12px; font-size: 13px; border-radius: 8px; cursor: pointer;
+    background: transparent; color: var(--text); border: 1px solid var(--border);
+  }
+  .ghost:hover { border-color: var(--accent); }
+  .ghost.danger { color: var(--danger); }
+  .ghost.danger:hover { border-color: var(--danger); background: var(--danger-soft); }
+  .ghost:disabled { opacity: 0.4; cursor: default; }
+
+  .error { color: var(--danger); font-size: 13px; min-height: 18px; margin-top: 8px; }
+
+  .progress { margin-top: 16px; display: none; }
+  .bar { height: 8px; border-radius: 4px; background: var(--bg); overflow: hidden; }
+  .bar div { height: 100%; width: 0; background: var(--accent); transition: width 0.2s; }
+  .status { font-size: 13px; color: var(--muted); margin-top: 8px; }
+
+  .note {
+    font-size: 13px; color: var(--muted); background: var(--surface-2);
+    border-radius: 10px; padding: 10px 12px; margin-bottom: 20px;
+  }
+
+  .section-head { display: flex; align-items: center; gap: 8px; margin: 26px 0 10px; }
+  .section-head h2 { margin: 0; }
+  .count {
+    font-size: 12px; padding: 2px 8px; border-radius: 10px;
+    background: var(--surface-2); color: var(--muted);
+  }
+
+  .row {
+    display: flex; gap: 12px; align-items: flex-start;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 12px; padding: 10px; margin-bottom: 10px;
+  }
+  .row img {
+    width: 112px; height: 63px; object-fit: cover; border-radius: 8px;
+    background: var(--surface-2); flex-shrink: 0;
+  }
+  .info { flex: 1; min-width: 0; }
+  .title { font-weight: 600; word-break: break-word; }
+  .actions { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .rename { display: flex; gap: 6px; }
+  .rename input { padding: 8px 10px; font-size: 15px; }
+
+  .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
+    background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+    padding: 10px 16px; border-radius: 10px; font-size: 14px; display: none; max-width: 90%;
+  }
+  .toast.ok { border-color: var(--success); }
+  .toast.bad { border-color: var(--danger); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <div class="brand">
+      <div class="logo"><span></span></div>
+      <h1>CP Videos Admin</h1>
+    </div>
+    <button class="ghost" id="logout">Log out</button>
+  </header>
+
+  <form class="card" id="uploadForm" novalidate>
+    <h2>Upload a video</h2>
+
+    <label>Video <span class="hint">(MP4 or MOV)</span></label>
+    <label class="file" for="videoInput">
+      <span class="pick">Choose video</span>
+      <span class="name" id="videoName">No file chosen</span>
+      <input type="file" id="videoInput" accept="video/mp4,video/quicktime,.mp4,.mov,.m4v">
+    </label>
+
+    <label for="titleInput">Title</label>
+    <input type="text" id="titleInput" maxlength="120" placeholder="Morning walk in the park">
+
+    <label>Access</label>
+    <div class="toggle" id="accessToggle">
+      <button type="button" data-locked="false">Free</button>
+      <button type="button" data-locked="true" class="active">Locked</button>
+    </div>
+
+    <label>Thumbnail <span class="hint">(optional — made from the video if empty)</span></label>
+    <label class="file" for="thumbInput">
+      <span class="pick">Choose image</span>
+      <span class="name" id="thumbName">Auto from video</span>
+      <input type="file" id="thumbInput" accept="image/jpeg,image/png,image/webp">
+    </label>
+
+    <div class="error" id="uploadError"></div>
+
+    <button type="submit" class="primary" id="uploadButton">Upload</button>
+
+    <div class="progress" id="progress">
+      <div class="bar"><div id="barFill"></div></div>
+      <div class="status" id="status"></div>
+    </div>
+  </form>
+
+  <div class="note">Changes reach the app within about 5 minutes.</div>
+
+  <div class="section-head"><h2>Free</h2><span class="count" id="freeCount">0</span></div>
+  <div id="freeList"></div>
+
+  <div class="section-head"><h2>Locked</h2><span class="count" id="lockedCount">0</span></div>
+  <div id="lockedList"></div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+  let videos = { free: [], locked: [] };
+  let uploadLocked = true;
+  let busy = false;
+
+  const videoInput = document.getElementById("videoInput");
+  const thumbInput = document.getElementById("thumbInput");
+  const titleInput = document.getElementById("titleInput");
+  const uploadError = document.getElementById("uploadError");
+  const uploadButton = document.getElementById("uploadButton");
+  const progress = document.getElementById("progress");
+  const barFill = document.getElementById("barFill");
+  const statusText = document.getElementById("status");
+
+  // ---------- Helpers ----------
+
+  function showToast(message, ok) {
+    const toast = document.getElementById("toast");
+    toast.textContent = message;
+    toast.className = "toast " + (ok ? "ok" : "bad");
+    toast.style.display = "block";
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => { toast.style.display = "none"; }, 3500);
+  }
+
+  async function api(method, url, body) {
+    const response = await fetch(url, {
+      method,
+      headers: { "Content-Type": "application/json", "X-Requested-With": "cpv-admin" },
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (response.status === 401) {
+      window.location.href = "/login";
+      throw new Error("Session ended");
+    }
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(data.error || "Something went wrong. Try again.");
+    }
+    return data;
+  }
+
+  function sizeText(bytes) {
+    if (bytes >= 1024 * 1024 * 1024) return (bytes / (1024 * 1024 * 1024)).toFixed(1) + " GB";
+    return Math.round(bytes / (1024 * 1024)) + " MB";
+  }
+
+  // ---------- List ----------
+
+  function render() {
+    renderSection("free", document.getElementById("freeList"));
+    renderSection("locked", document.getElementById("lockedList"));
+    document.getElementById("freeCount").textContent = videos.free.length;
+    document.getElementById("lockedCount").textContent = videos.locked.length;
+  }
+
+  function renderSection(section, container) {
+    container.innerHTML = "";
+    const list = videos[section];
+
+    if (list.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "empty";
+      empty.textContent = section === "free" ? "No free videos yet." : "No locked videos yet.";
+      container.appendChild(empty);
+      return;
+    }
+
+    list.forEach((video, index) => {
+      const row = document.createElement("div");
+      row.className = "row";
+
+      const img = document.createElement("img");
+      img.src = video.thumb;
+      img.alt = "";
+      img.loading = "lazy";
+      row.appendChild(img);
+
+      const info = document.createElement("div");
+      info.className = "info";
+
+      const title = document.createElement("div");
+      title.className = "title";
+      title.textContent = video.title;
+      info.appendChild(title);
+
+      const actions = document.createElement("div");
+      actions.className = "actions";
+
+      actions.appendChild(button("Up", index === 0, () => move(video.id, "up")));
+      actions.appendChild(button("Down", index === list.length - 1, () => move(video.id, "down")));
+      actions.appendChild(button(
+        section === "free" ? "Make locked" : "Make free",
+        false,
+        () => setLocked(video.id, section === "free")
+      ));
+      actions.appendChild(button("Rename", false, () => startRename(info, title, actions, video)));
+      const del = button("Delete", false, () => remove(video));
+      del.classList.add("danger");
+      actions.appendChild(del);
+
+      info.appendChild(actions);
+      row.appendChild(info);
+      container.appendChild(row);
+    });
+  }
+
+  function button(label, disabled, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ghost";
+    b.textContent = label;
+    b.disabled = disabled;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  function startRename(info, title, actions, video) {
+    title.style.display = "none";
+    actions.style.display = "none";
+
+    const box = document.createElement("div");
+    box.className = "rename";
+    const input = document.createElement("input");
+    input.type = "text";
+    input.maxLength = 120;
+    input.value = video.title;
+    const save = button("Save", false, async () => {
+      const value = input.value.trim();
+      if (value.length === 0) {
+        showToast("Enter a title.", false);
+        return;
+      }
+      await change(() => api("PATCH", "/api/videos/" + video.id, { title: value }), "Title saved");
+    });
+    const cancel = button("Cancel", false, () => render());
+    box.appendChild(input);
+    box.appendChild(save);
+    box.appendChild(cancel);
+    info.appendChild(box);
+    input.focus();
+  }
+
+  async function change(request, doneMessage) {
+    if (busy) return;
+    busy = true;
+    try {
+      const data = await request();
+      videos = data.videos;
+      render();
+      showToast(doneMessage, true);
+    } catch (error) {
+      showToast(error.message, false);
+    }
+    busy = false;
+  }
+
+  function move(id, direction) {
+    change(() => api("POST", "/api/videos/" + id + "/move", { direction }), "Order saved");
+  }
+
+  function setLocked(id, locked) {
+    change(() => api("PATCH", "/api/videos/" + id, { locked }), locked ? "Video locked" : "Video is now free");
+  }
+
+  function remove(video) {
+    if (!confirm("Delete \"" + video.title + "\"? It will be removed from the app.")) return;
+    change(() => api("DELETE", "/api/videos/" + video.id), "Video deleted");
+  }
+
+  async function load() {
+    try {
+      const data = await api("GET", "/api/videos");
+      videos = data.videos;
+      render();
+    } catch (error) {
+      showToast(error.message, false);
+    }
+  }
+
+  // ---------- Upload ----------
+
+  videoInput.addEventListener("change", () => {
+    const file = videoInput.files[0];
+    document.getElementById("videoName").textContent = file ? file.name + " (" + sizeText(file.size) + ")" : "No file chosen";
+    uploadError.textContent = "";
+    if (file && titleInput.value.trim() === "") {
+      titleInput.value = file.name.replace(/\.[^.]+$/, "").replace(/[_-]+/g, " ").trim();
+    }
+  });
+
+  thumbInput.addEventListener("change", () => {
+    const file = thumbInput.files[0];
+    document.getElementById("thumbName").textContent = file ? file.name : "Auto from video";
+  });
+
+  titleInput.addEventListener("input", () => {
+    uploadError.textContent = "";
+  });
+
+  document.querySelectorAll("#accessToggle button").forEach((b) => {
+    b.addEventListener("click", () => {
+      uploadLocked = b.dataset.locked === "true";
+      document.querySelectorAll("#accessToggle button").forEach((x) => x.classList.toggle("active", x === b));
+    });
+  });
+
+  document.getElementById("uploadForm").addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const file = videoInput.files[0];
+    const title = titleInput.value.trim();
+
+    if (!file) {
+      uploadError.textContent = "Choose a video to upload.";
+      return;
+    }
+    if (title.length === 0) {
+      uploadError.textContent = "Enter a title.";
+      return;
+    }
+
+    const form = new FormData();
+    form.append("title", title);
+    form.append("locked", uploadLocked ? "true" : "false");
+    if (thumbInput.files[0]) {
+      form.append("thumb", thumbInput.files[0]);
+    }
+    form.append("video", file);
+
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/videos/upload");
+    xhr.setRequestHeader("X-Requested-With", "cpv-admin");
+
+    uploadButton.disabled = true;
+    uploadButton.textContent = "Uploading…";
+    progress.style.display = "block";
+    barFill.style.width = "0%";
+    statusText.textContent = "Uploading 0%";
+
+    xhr.upload.addEventListener("progress", (e) => {
+      if (!e.lengthComputable) return;
+      const percent = Math.round((e.loaded / e.total) * 100);
+      barFill.style.width = percent + "%";
+      statusText.textContent = percent < 100
+        ? "Uploading " + percent + "%"
+        : "Processing: making the thumbnail and saving…";
+    });
+
+    xhr.addEventListener("load", () => {
+      let data = {};
+      try { data = JSON.parse(xhr.responseText); } catch (e) {}
+
+      if (xhr.status === 401) {
+        window.location.href = "/login";
+        return;
+      }
+
+      if (xhr.status >= 200 && xhr.status < 300) {
+        videos = data.videos;
+        render();
+        showToast("Video uploaded", true);
+        document.getElementById("uploadForm").reset();
+        document.getElementById("videoName").textContent = "No file chosen";
+        document.getElementById("thumbName").textContent = "Auto from video";
+        progress.style.display = "none";
+      } else {
+        uploadError.textContent = data.error || "Upload failed. Try again.";
+        progress.style.display = "none";
+      }
+      uploadButton.disabled = false;
+      uploadButton.textContent = "Upload";
+    });
+
+    xhr.addEventListener("error", () => {
+      uploadError.textContent = "The upload was interrupted. Check your connection and try again.";
+      progress.style.display = "none";
+      uploadButton.disabled = false;
+      uploadButton.textContent = "Upload";
+    });
+
+    xhr.send(form);
+  });
+
+  document.getElementById("logout").addEventListener("click", async () => {
+    await fetch("/api/logout", { method: "POST" });
+    window.location.href = "/login";
+  });
+
+  load();
+</script>
+</body>
+</html>
