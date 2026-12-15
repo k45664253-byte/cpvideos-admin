@@ -139,6 +139,14 @@
 
   .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
 
+  .sub-note { color: var(--muted); font-size: 13px; margin: -6px 0 12px; line-height: 1.5; }
+  .inline { display: flex; gap: 8px; align-items: center; }
+  input[type="number"] {
+    width: 90px; padding: 10px 12px; font-size: 16px; color: var(--text);
+    background: var(--bg); border: 1px solid var(--border); border-radius: 10px; outline: none;
+  }
+  input[type="number"]:focus { border-color: var(--accent); }
+
   .toast {
     position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%);
     background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
@@ -194,6 +202,16 @@
       <div class="status" id="status"></div>
     </div>
   </form>
+
+  <div class="card">
+    <h2>Coming soon cards</h2>
+    <p class="sub-note">Blurred cards shown at the end of the list. They can't be played or unlocked. Tapping one invites the user to join your channel.</p>
+    <div class="inline">
+      <input type="number" id="comingSoonInput" min="0" max="20" step="1" value="0">
+      <button type="button" class="ghost" id="comingSoonSave">Save</button>
+    </div>
+    <div class="error" id="comingSoonError"></div>
+  </div>
 
   <div class="note">Changes reach the app within about 5 minutes.</div>
 
@@ -257,6 +275,7 @@
   // ---------- List ----------
 
   function render() {
+    document.getElementById("comingSoonInput").value = videos.comingSoon || 0;
     renderSection("free", document.getElementById("freeList"));
     renderSection("locked", document.getElementById("lockedList"));
     document.getElementById("freeCount").textContent = videos.free.length;
@@ -489,6 +508,20 @@
     });
 
     xhr.send(form);
+  });
+
+  document.getElementById("comingSoonInput").addEventListener("input", () => {
+    document.getElementById("comingSoonError").textContent = "";
+  });
+
+  document.getElementById("comingSoonSave").addEventListener("click", () => {
+    const raw = document.getElementById("comingSoonInput").value.trim();
+    const value = Number(raw);
+    if (raw === "" || !Number.isInteger(value) || value < 0 || value > 20) {
+      document.getElementById("comingSoonError").textContent = "Enter a number from 0 to 20.";
+      return;
+    }
+    change(() => api("PATCH", "/api/settings", { comingSoon: value }), "Coming soon cards saved");
   });
 
   document.getElementById("logout").addEventListener("click", async () => {
