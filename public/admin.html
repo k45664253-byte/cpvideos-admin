@@ -139,6 +139,9 @@
 
   .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
 
+  .code-result { display: none; align-items: center; gap: 12px; margin-top: 12px; }
+  .code { font-family: monospace; font-size: 24px; letter-spacing: 3px; }
+
   .sub-note { color: var(--muted); font-size: 13px; margin: -6px 0 12px; line-height: 1.5; }
   .inline { display: flex; gap: 8px; align-items: center; }
   input[type="number"] {
@@ -202,6 +205,20 @@
       <div class="status" id="status"></div>
     </div>
   </form>
+
+  <div class="card">
+    <h2>Unlock all code</h2>
+    <p class="sub-note">Paste the Device ID a buyer sent you after paying. The code only works on that buyer's phone.</p>
+    <div class="inline">
+      <input type="text" id="deviceIdInput" placeholder="A1B2-C3D4-E5F6-7788" autocomplete="off" style="font-family: monospace;">
+      <button type="button" class="ghost" id="makeCode">Make code</button>
+    </div>
+    <div class="error" id="codeError"></div>
+    <div class="code-result" id="codeResult">
+      <span class="code" id="codeValue"></span>
+      <button type="button" class="ghost" id="copyCode">Copy</button>
+    </div>
+  </div>
 
   <div class="card">
     <h2>Coming soon cards</h2>
@@ -508,6 +525,40 @@
     });
 
     xhr.send(form);
+  });
+
+  document.getElementById("deviceIdInput").addEventListener("input", () => {
+    document.getElementById("codeError").textContent = "";
+    document.getElementById("codeResult").style.display = "none";
+  });
+
+  document.getElementById("makeCode").addEventListener("click", async () => {
+    const raw = document.getElementById("deviceIdInput").value;
+    const clean = raw.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (clean.length === 0) {
+      document.getElementById("codeError").textContent = "Paste the buyer's Device ID first.";
+      return;
+    }
+    if (clean.length !== 16) {
+      document.getElementById("codeError").textContent = "A Device ID has 16 letters and numbers. Check it and try again.";
+      return;
+    }
+    try {
+      const data = await api("POST", "/api/unlock/code", { deviceId: clean });
+      document.getElementById("codeValue").textContent = data.code;
+      document.getElementById("codeResult").style.display = "flex";
+    } catch (error) {
+      document.getElementById("codeError").textContent = error.message;
+    }
+  });
+
+  document.getElementById("copyCode").addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(document.getElementById("codeValue").textContent);
+      showToast("Code copied", true);
+    } catch (e) {
+      showToast("Copy failed. Select the code and copy it by hand.", false);
+    }
   });
 
   document.getElementById("comingSoonInput").addEventListener("input", () => {
