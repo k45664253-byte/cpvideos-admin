@@ -60,6 +60,24 @@ app.get("/api/videos", async (req, res) => {
   }
 });
 
+// How many blurred "Coming soon" cards the app shows at the end of the list.
+app.patch("/api/settings", async (req, res) => {
+  const body = req.body || {};
+  const value = Number(body.comingSoon);
+  if (!Number.isInteger(value) || value < 0 || value > catalog.MAX_COMING_SOON) {
+    return res.status(400).json({ error: "Enter a number from 0 to " + catalog.MAX_COMING_SOON + "." });
+  }
+
+  try {
+    const { data } = await catalog.modify((list) => {
+      list.comingSoon = catalog.comingSoonCount(value);
+    }, "Set Coming soon cards: " + value);
+    res.json({ videos: data });
+  } catch (error) {
+    sendError(res, error);
+  }
+});
+
 // Rename, or move between Free and Locked.
 app.patch("/api/videos/:id", async (req, res) => {
   const id = req.params.id;
