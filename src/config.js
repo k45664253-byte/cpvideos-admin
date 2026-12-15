@@ -44,6 +44,9 @@ const config = {
   githubBranch: optional("GITHUB_BRANCH", "main"),
   githubFile: optional("GITHUB_FILE", "videos.json"),
 
+  // Secret that makes and checks "Unlock all" codes. Only the server knows it.
+  unlockSecret: required("UNLOCK_SECRET"),
+
   // Largest video you can upload, in MB
   maxUploadMb: Number(optional("MAX_UPLOAD_MB", "2048"))
 };
