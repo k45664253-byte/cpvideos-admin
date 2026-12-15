@@ -5,6 +5,7 @@ const crypto = require("crypto");
 const github = require("./github");
 
 const SECTIONS = ["free", "locked"];
+const MAX_COMING_SOON = 20;
 
 let queue = Promise.resolve();
 
@@ -22,8 +23,16 @@ function idFor(entry) {
   return crypto.createHash("sha1").update(String(entry.url || "")).digest("hex").slice(0, 12);
 }
 
+function comingSoonCount(value) {
+  const number = Math.floor(Number(value));
+  if (!Number.isFinite(number) || number < 0) {
+    return 0;
+  }
+  return Math.min(number, MAX_COMING_SOON);
+}
+
 function normalize(doc) {
-  const data = { free: [], locked: [] };
+  const data = { free: [], locked: [], comingSoon: comingSoonCount(doc && doc.comingSoon) };
   for (const section of SECTIONS) {
     const list = doc && Array.isArray(doc[section]) ? doc[section] : [];
     for (const entry of list) {
@@ -84,6 +93,8 @@ function modify(change, message) {
 
 module.exports = {
   SECTIONS,
+  MAX_COMING_SOON,
+  comingSoonCount,
   read,
   modify,
   find
