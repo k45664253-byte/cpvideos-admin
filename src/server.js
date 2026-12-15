@@ -10,6 +10,7 @@ const auth = require("./auth");
 const catalog = require("./catalog");
 const r2 = require("./r2");
 const media = require("./media");
+const unlock = require("./unlock");
 
 const PUBLIC_DIR = path.join(__dirname, "..", "public");
 const VIDEO_TYPES = [".mp4", ".mov", ".m4v"];
@@ -41,6 +42,11 @@ app.get("/", auth.requirePage, (req, res) => {
   res.sendFile(path.join(PUBLIC_DIR, "admin.html"));
 });
 
+// ---------- App (public) ----------
+
+// The app checks an "Unlock all" code here. The secret never leaves the server.
+app.post("/public/unlock/verify", unlock.verifyHandler);
+
 // ---------- Login ----------
 
 app.post("/api/login", auth.loginHandler);
@@ -48,6 +54,10 @@ app.post("/api/logout", auth.logoutHandler);
 
 // Everything below needs a login.
 app.use("/api", auth.requireApi);
+
+// ---------- Unlock codes (admin) ----------
+
+app.post("/api/unlock/code", unlock.makeCodeHandler);
 
 // ---------- Video list ----------
 
